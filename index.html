@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Hospital Management System</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<style>
+     .{
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f6fb;
+    color: #222;
+}
+
+/* Header */
+.topbar {
+    background: #1a73e8;
+    color: white;
+    padding: 15px 20px;
+    text-align: center;
+}
+
+/* Navbar */
+.navbar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px;
+    background: #ffffff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.nav-btn {
+    border: none;
+    padding: 8px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    background: #e5e7eb;
+    font-size: 14px;
+}
+
+.nav-btn.active {
+    background: #1a73e8;
+    color: white;
+}
+
+/* Layout */
+.container {
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 0 10px;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+h2 {
+    margin-bottom: 15px;
+}
+
+/* Dashboard cards */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    text-align: center;
+}
+
+.card h3 {
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+.card p {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+/* Forms & Tables */
+.flex-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.form-card, .table-card {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    flex: 1 1 320px;
+}
+
+.form-card h3,
+.table-card h3 {
+    margin-bottom: 10px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+select,
+textarea {
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+textarea {
+    resize: vertical;
+}
+
+button[type="submit"] {
+    margin-top: 8px;
+    background: #1a73e8;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+th, td {
+    padding: 8px 6px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+}
+
+th {
+    background: #f3f4f6;
+}
+
+#searchPatient {
+    margin-top: 5px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+    width: 100%;
+}
+
+/* Footer */
+.footer {
+    text-align: center;
+    padding: 12px;
+    margin-top: 20px;
+    font-size: 13px;
+    color: #555;
+}
+</style>
+<body>
+    <header class="topbar">
+        <h1>🏥 DaffodilCare Hospital Management</h1>
+    </header>
+
+    <nav class="navbar">
+        <button class="nav-btn active" data-target="dashboard">Dashboard</button>
+        <button class="nav-btn" data-target="patients">Patients</button>
+        <button class="nav-btn" data-target="appointments">Appointments</button>
+        <button class="nav-btn" data-target="billing">Billing</button>
+        <button class="nav-btn" data-target="doctors">Doctors</button>
+    </nav>
+
+    <main class="container">
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page active">
+            <h2>Dashboard</h2>
+            <div class="cards">
+                <div class="card">
+                    <h3>Total Patients</h3>
+                    <p id="totalPatients">0</p>
+                </div>
+                <div class="card">
+                    <h3>Today’s Appointments</h3>
+                    <p id="todayAppointments">0</p>
+                </div>
+                <div class="card">
+                    <h3>Outstanding Bills</h3>
+                    <p id="outstandingBills">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PATIENTS -->
+        <section id="patients" class="page">
+            <h2>Patient Management</h2>
+
+            <div class="flex-row">
+                <form id="patientForm" class="form-card">
+                    <h3>Add New Patient</h3>
+                    <label>Full Name
+                        <input type="text" id="patientName" required />
+                    </label>
+                    <label>Age
+                        <input type="number" id="patientAge" min="0" required />
+                    </label>
+                    <label>Gender
+                        <select id="patientGender" required>
+                            <option value="">Select</option>
+                            <option>Male</option>
+                            <option>Female</option>
+                            <option>Other</option>
+                        </select>
+                    </label>
+                    <label>Phone
+                        <input type="text" id="patientPhone" required />
+                    </label>
+                    <label>Address
+                        <textarea id="patientAddress" rows="2"></textarea>
+                    </label>
+                    <button type="submit">Save Patient</button>
+                </form>
+
+                <div class="table-card">
+                    <h3>Patient List</h3>
+                    <input type="text" id="searchPatient" placeholder="Search by name..." />
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Phone</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientTableBody">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- APPOINTMENTS -->
+        <section id="appointments" class="page">
+            <h2>Appointment Scheduling</h2>
+            <div class="flex-row">
+                <form id="appointmentForm" class="form-card">
+                    <h3>New Appointment</h3>
+                    <label>Patient
+                        <select id="appointmentPatient" required>
+                            <!-- Filled by JS -->
+                        </select>
+                    </label>
+                    <label>Doctor
+                        <select id="appointmentDoctor" required>
+                            <!-- Filled by JS -->
+                        </select>
+                    </label>
+                    <label>Date
+                        <input type="date" id="appointmentDate" required />
+                    </label>
+                    <label>Time
+                        <input type="time" id="appointmentTime" required />
+                    </label>
+                    <label>Reason
+                        <textarea id="appointmentReason" rows="2"></textarea>
+                    </label>
+                    <button type="submit">Book Appointment</button>
+                </form>
+
+                <div class="table-card">
+                    <h3>Upcoming Appointments</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointmentTableBody">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- BILLING -->
+        <section id="billing" class="page">
+            <h2>Billing</h2>
+            <div class="flex-row">
+                <form id="billingForm" class="form-card">
+                    <h3>Create Bill</h3>
+                    <label>Patient
+                        <select id="billingPatient" required>
+                            <!-- Filled by JS -->
+                        </select>
+                    </label>
+                    <label>Consultation Fee
+                        <input type="number" id="consultationFee" min="0" value="0" />
+                    </label>
+                    <label>Medicine Cost
+                        <input type="number" id="medicineCost" min="0" value="0" />
+                    </label>
+                    <label>Other Charges
+                        <input type="number" id="otherCharges" min="0" value="0" />
+                    </label>
+                    <label>Total (Auto)
+                        <input type="number" id="totalBill" readonly />
+                    </label>
+                    <button type="submit">Save Bill</button>
+                </form>
+
+                <div class="table-card">
+                    <h3>Billing Records</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Patient</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="billingTableBody">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- DOCTORS -->
+        <section id="doctors" class="page">
+            <h2>Doctor Directory</h2>
+            <div class="table-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Specialization</th>
+                            <th>Phone</th>
+                            <th>Room</th>
+                        </tr>
+                    </thead>
+                    <tbody id="doctorTableBody">
+                        <!-- Filled by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>© 2025 DaffodilCare Hospital. Frontend Demo Project.</p>
+    </footer>
+
+    <script src="script.js">// Simple in-memory "database" (can be extended to localStorage)
+let patients = [];
+let appointments = [];
+let bills = [];
+
+const doctors = [
+    { name: "Dr. A. Rahman", specialization: "Cardiologist", phone: "01711-000001", room: "101" },
+    { name: "Dr. S. Akter", specialization: "Neurologist", phone: "01711-000002", room: "202" },
+    { name: "Dr. M. Hasan", specialization: "Orthopedic", phone: "01711-000003", room: "303" },
+    { name: "Dr. R. Chowdhury", specialization: "Pediatrician", phone: "01711-000004", room: "404" }
+];
+
+// ----------- NAVIGATION -----------
+const navButtons = document.querySelectorAll(".nav-btn");
+const pages = document.querySelectorAll(".page");
+
+navButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+        navButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const target = btn.getAttribute("data-target");
+        pages.forEach(page => {
+            page.classList.toggle("active", page.id === target);
+        });
+    });
+});
+
+// ----------- DOCTOR TABLE -----------
+const doctorTableBody = document.getElementById("doctorTableBody");
+function renderDoctors() {
+    doctorTableBody.innerHTML = "";
+    doctors.forEach(doc => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${doc.name}</td>
+            <td>${doc.specialization}</td>
+            <td>${doc.phone}</td>
+            <td>${doc.room}</td>
+        `;
+        doctorTableBody.appendChild(tr);
+    });
+}
+
+// ----------- PATIENTS -----------
+const patientForm = document.getElementById("patientForm");
+const patientTableBody = document.getElementById("patientTableBody");
+const searchPatient = document.getElementById("searchPatient");
+
+patientForm.addEventListener("submit", e => {
+    e.preventDefault();
+
+    const name = document.getElementById("patientName").value.trim();
+    const age = document.getElementById("patientAge").value;
+    const gender = document.getElementById("patientGender").value;
+    const phone = document.getElementById("patientPhone").value.trim();
+    const address = document.getElementById("patientAddress").value.trim();
+
+    if (!name || !age || !gender || !phone) {
+        alert("Please fill all required fields.");
+        return;
+    }
+
+    const id = patients.length + 1;
+    patients.push({ id, name, age, gender, phone, address });
+
+    patientForm.reset();
+    renderPatients();
+    refreshDropdowns();
+    updateDashboard();
+});
+
+function renderPatients(filterText = "") {
+    patientTableBody.innerHTML = "";
+    const text = filterText.toLowerCase();
+
+    patients
+        .filter(p => p.name.toLowerCase().includes(text))
+        .forEach(p => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${p.id}</td>
+                <td>${p.name}</td>
+                <td>${p.age}</td>
+                <td>${p.gender}</td>
+                <td>${p.phone}</td>
+            `;
+            patientTableBody.appendChild(tr);
+        });
+}
+
+searchPatient.addEventListener("input", e => {
+    renderPatients(e.target.value);
+});
+
+// ----------- APPOINTMENTS -----------
+const appointmentForm = document.getElementById("appointmentForm");
+const appointmentTableBody = document.getElementById("appointmentTableBody");
+const appointmentPatient = document.getElementById("appointmentPatient");
+const appointmentDoctor = document.getElementById("appointmentDoctor");
+
+appointmentForm.addEventListener("submit", e => {
+    e.preventDefault();
+
+    const patientId = parseInt(appointmentPatient.value);
+    const doctorName = appointmentDoctor.value;
+    const date = document.getElementById("appointmentDate").value;
+    const time = document.getElementById("appointmentTime").value;
+    const reason = document.getElementById("appointmentReason").value.trim();
+
+    if (!patientId || !doctorName || !date || !time) {
+        alert("Please fill all required fields.");
+        return;
+    }
+
+    const patient = patients.find(p => p.id === patientId);
+    const id = appointments.length + 1;
+
+    appointments.push({
+        id,
+        patientName: patient ? patient.name : "",
+        doctorName,
+        date,
+        time,
+        reason
+    });
+
+    appointmentForm.reset();
+    renderAppointments();
+    updateDashboard();
+});
+
+function renderAppointments() {
+    appointmentTableBody.innerHTML = "";
+    appointments.forEach(a => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${a.id}</td>
+            <td>${a.patientName}</td>
+            <td>${a.doctorName}</td>
+            <td>${a.date}</td>
+            <td>${a.time}</td>
+        `;
+        appointmentTableBody.appendChild(tr);
+    });
+}
+
+// ----------- BILLING -----------
+const billingForm = document.getElementById("billingForm");
+const billingPatient = document.getElementById("billingPatient");
+const consultationFee = document.getElementById("consultationFee");
+const medicineCost = document.getElementById("medicineCost");
+const otherCharges = document.getElementById("otherCharges");
+const totalBill = document.getElementById("totalBill");
+const billingTableBody = document.getElementById("billingTableBody");
+
+function calculateTotal() {
+    const cf = Number(consultationFee.value) || 0;
+    const mc = Number(medicineCost.value) || 0;
+    const oc = Number(otherCharges.value) || 0;
+    totalBill.value = cf + mc + oc;
+}
+
+consultationFee.addEventListener("input", calculateTotal);
+medicineCost.addEventListener("input", calculateTotal);
+otherCharges.addEventListener("input", calculateTotal);
+
+billingForm.addEventListener("submit", e => {
+    e.preventDefault();
+
+    const patientId = parseInt(billingPatient.value);
+    const total = Number(totalBill.value) || 0;
+    if (!patientId || total <= 0) {
+        alert("Please select patient and enter valid amounts.");
+        return;
+    }
+
+    const patient = patients.find(p => p.id === patientId);
+    const id = bills.length + 1;
+
+    bills.push({
+        id,
+        patientName: patient ? patient.name : "",
+        total,
+        status: "Unpaid"
+    });
+
+    billingForm.reset();
+    totalBill.value = "";
+    renderBills();
+    updateDashboard();
+});
+
+function renderBills() {
+    billingTableBody.innerHTML = "";
+    bills.forEach(b => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${b.id}</td>
+            <td>${b.patientName}</td>
+            <td>${b.total}</td>
+            <td>${b.status}</td>
+        `;
+        billingTableBody.appendChild(tr);
+    });
+}
+
+// ----------- DROPDOWNS (Patient & Doctor) -----------
+function refreshDropdowns() {
+    // Patient dropdowns
+    const patientSelects = [appointmentPatient, billingPatient];
+    patientSelects.forEach(select => {
+        select.innerHTML = "";
+        if (patients.length === 0) {
+            const opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = "No patients available";
+            select.appendChild(opt);
+            return;
+        }
+        patients.forEach(p => {
+            const opt = document.createElement("option");
+            opt.value = p.id;
+            opt.textContent = `${p.id} - ${p.name}`;
+            select.appendChild(opt);
+        });
+    });
+
+    // Doctor dropdown
+    appointmentDoctor.innerHTML = "";
+    doctors.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.name;
+        opt.textContent = `${d.name} (${d.specialization})`;
+        appointmentDoctor.appendChild(opt);
+    });
+}
+
+// ----------- DASHBOARD -----------
+const totalPatientsEl = document.getElementById("totalPatients");
+const todayAppointmentsEl = document.getElementById("todayAppointments");
+const outstandingBillsEl = document.getElementById("outstandingBills");
+
+function updateDashboard() {
+    totalPatientsEl.textContent = patients.length;
+
+    // Today’s date in YYYY-MM-DD
+    const today = new Date().toISOString().slice(0, 10);
+    const todayCount = appointments.filter(a => a.date === today).length;
+    todayAppointmentsEl.textContent = todayCount;
+
+    const outstanding = bills.reduce((sum, b) => sum + b.total, 0);
+    outstandingBillsEl.textContent = outstanding;
+}
+
+// ----------- INIT -----------
+function init() {
+    renderDoctors();
+    refreshDropdowns();
+    renderPatients();
+    renderAppointments();
+    renderBills();
+    updateDashboard();
+    calculateTotal();
+}
+
+init();</script>
+</body>
+</html>
